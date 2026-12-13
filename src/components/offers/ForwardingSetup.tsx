@@ -93,6 +93,19 @@ const gmailSteps = (): StepDef[] => [
     title: 'Open Gmail forwarding settings',
     body: () => (
       <div className="space-y-3">
+        <div className="overflow-hidden rounded-lg border border-border">
+          <video
+            controls
+            preload="none"
+            poster="/onboarding/gmail-walkthrough-poster.jpg"
+            className="w-full"
+          >
+            <source src="/onboarding/gmail-forwarding-walkthrough.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Watch the 90-second walkthrough, or follow the steps below.
+        </p>
         <p className="text-sm text-muted-foreground">
           In Gmail on your <strong className="text-foreground">desktop browser</strong>, open forwarding settings.
           If you have more than one Google account, make sure Gmail is showing the inbox where
