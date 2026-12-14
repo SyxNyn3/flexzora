@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CheckCircle, ChevronDown, Copy, Mail, MessageSquare, Plus, Share2, Users, X } from 'lucide-react';
+import SocialLinks from '@/components/SocialLinks';
 import { toast } from 'sonner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -989,6 +990,9 @@ const PageShell: React.FC<{ children: React.ReactNode; aside?: React.ReactNode }
         <div className="mx-auto max-w-2xl px-0 py-0 sm:py-8">{children}</div>
       )}
     </div>
+    <footer className="relative border-t border-white/10 py-8">
+      <SocialLinks />
+    </footer>
   </div>
 );
 const Field: React.FC<{ label: string; error?: string; children: React.ReactNode }> = ({ label, error, children }) => (

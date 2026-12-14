@@ -15,6 +15,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { CREW_ROLE_GROUPS } from '@/components/waitlist/funnelOptions';
+import SocialLinks, { SOCIAL_LINKS } from '@/components/SocialLinks';
 
 /* ------------------------------------------------------------------ */
 /* LandingPage v2 — Diffui direction: option A top half (cinematic     */
@@ -698,9 +699,9 @@ const LandingPage: React.FC = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/schedule-demo" className="hover:text-white transition-colors">
+                  <a href={SOCIAL_LINKS.facebookPage} target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
                     Contact Us
-                  </Link>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -712,6 +713,7 @@ const LandingPage: React.FC = () => {
               skills and location, clock in on site, and get paid when the work is approved.
               Scheduling, compliance paperwork, deal memos, and invoicing live in one place.
             </p>
+            <SocialLinks className="mt-6" />
             <p className="text-zinc-600 text-sm mt-4">&copy; 2026 FlexZora. All rights reserved. · Built by crew, for crew.</p>
           </div>
         </div>
