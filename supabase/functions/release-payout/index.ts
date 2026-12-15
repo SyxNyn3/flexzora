@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "npm:stripe@13.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
+import { stripeSecretKey as resolveStripeSecretKey } from "../_shared/stripeKey.ts";
 
 // Releases a queued payout: company-side "send the money" that creates the
 // Stripe Connect transfer to the worker's onboarded account and marks the
@@ -9,7 +10,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.39.0";
 // owner/admin — releasing a payout moves real money, so 'staff' members are
 // deliberately excluded even though owns_company() would admit them.
 
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+const stripeSecretKey = resolveStripeSecretKey();
 const stripe = stripeSecretKey
   ? new Stripe(stripeSecretKey, { apiVersion: "2023-10-16" })
   : null;

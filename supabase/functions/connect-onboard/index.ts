@@ -1,13 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "npm:stripe@13.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
+import { stripeSecretKey as resolveStripeSecretKey } from "../_shared/stripeKey.ts";
 
 // Stripe Connect onboarding for workers: creates (or reuses) the caller's
 // Express account and returns a hosted onboarding link. Flag-gated: when
 // STRIPE_SECRET_KEY isn't configured the function answers {available:false}
 // instead of crashing — the UI hides the card in that case.
 
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+const stripeSecretKey = resolveStripeSecretKey();
 const stripe = stripeSecretKey
   ? new Stripe(stripeSecretKey, { apiVersion: "2023-10-16" })
   : null;

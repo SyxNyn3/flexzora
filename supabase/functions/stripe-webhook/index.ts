@@ -1,13 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "npm:stripe@13.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
+import { stripeSecretKey as resolveStripeSecretKey } from "../_shared/stripeKey.ts";
 
 // Stripe → Flexzora webhook. Confirms escrow deposits once the company's
 // Checkout payment settles by calling the service-role-only RPC
 // `mark_escrow_funded`. Deploy with `--no-verify-jwt`; authenticity is
 // established by the Stripe signature, not a Supabase JWT.
 
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
+const stripeSecretKey = resolveStripeSecretKey();
 const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
 if (!stripeSecretKey) throw new Error("STRIPE_SECRET_KEY is not set");
 if (!webhookSecret) throw new Error("STRIPE_WEBHOOK_SECRET is not set");

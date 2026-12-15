@@ -1,13 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "npm:stripe@13.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
+import { stripeSecretKey as resolveStripeSecretKey } from "../_shared/stripeKey.ts";
 
 // Returns a minimal, non-sensitive projection of a PaymentIntent — and only to
 // a caller who owns the company that funded the escrow deposit the intent paid
 // for. Never return the raw Stripe object: it carries customer, charge and
 // payment-method details that must not be readable by arbitrary users.
 
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
+const stripeSecretKey = resolveStripeSecretKey();
 if (!stripeSecretKey) {
   throw new Error("STRIPE_SECRET_KEY is not set");
 }

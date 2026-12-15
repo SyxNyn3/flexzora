@@ -1,11 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "npm:stripe@13.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
+import { stripeSecretKey as resolveStripeSecretKey } from "../_shared/stripeKey.ts";
 
 // Reports the caller's Stripe Connect status and syncs the cached flags on
 // worker_sensitive. Flag-gated: {available:false} when Stripe isn't configured.
 
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
+const stripeSecretKey = resolveStripeSecretKey();
 const stripe = stripeSecretKey
   ? new Stripe(stripeSecretKey, { apiVersion: "2023-10-16" })
   : null;

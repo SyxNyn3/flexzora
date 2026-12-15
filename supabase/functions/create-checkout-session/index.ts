@@ -1,13 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "npm:stripe@13.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2.39.0";
+import { stripeSecretKey as resolveStripeSecretKey } from "../_shared/stripeKey.ts";
 
 // Escrow funding checkout. The client sends only `escrow_deposit_id`; the
 // amount, currency, line items, metadata and redirect URLs are all derived
 // here from the deposit row — a browser can never dictate what a checkout
 // charges or which deposit it claims to fund.
 
-const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
+const stripeSecretKey = resolveStripeSecretKey();
 if (!stripeSecretKey) {
   throw new Error("STRIPE_SECRET_KEY is not set");
 }
