@@ -146,9 +146,13 @@ function resolveAccent(accent: string): [number, number, number] | null {
   }
   try {
     // Accept 'var(--x)', 'hsl(...)', '#hex', or bare 'h s% l%' triplet.
-    const css = accent.startsWith('var(') || accent.startsWith('hsl(') || accent.startsWith('#')
-      ? accent
-      : `hsl(${accent})`;
+    // Tokens hold bare HSL triplets ("32 95% 38%"), so a var() reference
+    // must be wrapped in hsl() to be a valid color.
+    const css = accent.startsWith('var(')
+      ? `hsl(${accent})`
+      : accent.startsWith('hsl(') || accent.startsWith('#')
+        ? accent
+        : `hsl(${accent})`;
     probeEl.style.color = '';
     probeEl.style.color = css;
     const computed = getComputedStyle(probeEl).color; // always 'rgb(r, g, b)'
@@ -213,12 +217,15 @@ export function chipStyleFor(accent: string, edge?: string): ChipStyle {
 
   let backgroundColor = 'hsl(var(--muted))';
   let color = 'hsl(var(--foreground))';
-  let borderColor = accent;
+  // Border color must be a concrete color — a bare 'var(--token)' holds an
+  // HSL triplet and is invalid as a border-color, so always resolve.
+  let borderColor = accent.startsWith('#') ? accent : 'currentColor';
 
   if (accentRgb) {
     const tint = blend(accentRgb, TINT_ALPHA, bg);
     const toCss = (c: [number, number, number]) => `rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})`;
     backgroundColor = toCss(tint);
+    borderColor = toCss(accentRgb);
     // Pick the highest-contrast text among theme foreground and the two
     // extremes; on a light tint dark text wins, on a dark tint light wins.
     const fg = themeForeground();

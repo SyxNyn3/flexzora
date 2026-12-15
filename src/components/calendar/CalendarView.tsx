@@ -382,9 +382,14 @@ const CalendarView: React.FC = () => {
       return { style: chipStyleFor(stored || colorPrefs.note.accent) };
     }
     if (event.type === 'reminder') {
-      const reminder = event.resource as CalendarReminder & { metadata?: { completed?: boolean } };
+      const reminder = event.resource as CalendarReminder & {
+        metadata?: { completed?: boolean; priority?: 'low' | 'medium' | 'high' };
+      };
+      // Priority lives in metadata.priority (addReminder writes it there);
+      // the top-level .priority field doesn't exist on the row.
+      const priority = reminder.metadata?.priority ?? reminder.priority;
       const accent =
-        reminder.metadata?.completed || reminder.priority !== 'high'
+        reminder.metadata?.completed || priority !== 'high'
           ? 'var(--muted-foreground)'
           : colorPrefs.reminder.accent;
       return { style: chipStyleFor(accent) };
