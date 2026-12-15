@@ -190,9 +190,10 @@ const WorkerDashboard: React.FC = () => {
       </div>
 
       <PageShell width="wide">
-        {/* UI-3: below xl the rail's primary actions surface as a
-            horizontal row directly under the header — never bottom-of-page. */}
-        <div className="xl:hidden mb-8">
+        {/* UI-3: below lg the rail's primary actions surface as a
+            horizontal row directly under the header — never bottom-of-page.
+            (Slice 1: rail now appears at lg:, so the row hides there too.) */}
+        <div className="lg:hidden mb-8">
           <div className="flex gap-2 overflow-x-auto pb-1">
             {quickActions.map((a) => (
               <Button
@@ -276,9 +277,13 @@ const WorkerDashboard: React.FC = () => {
           </Card>
         </StatGrid>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        {/* Worker UX slice 1: side-by-side starts at lg: (1024px) instead of
+            xl: — main keeps 2/3, rail 1/3. At 1024 the icon-rail sidebar
+            leaves ~900px of content, so the rail (~290px) does not crush
+            main. Below lg the layout is unchanged single-column. */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Today's Schedule */}
-          <div className="xl:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             <Card>
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between">
