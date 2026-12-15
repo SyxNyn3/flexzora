@@ -79,10 +79,13 @@ serve(async (req) => {
       return json({ error: "webhook secret not configured" }, 500);
     }
     const wh = new Webhook(HOOK_SECRET);
+    // Resend sends Standard-Webhooks headers under the svix-* names on the
+    // wire; the spec/lib names are webhook-*. Accept either so a sender
+    // using either convention verifies.
     const headers = {
-      "webhook-id": req.headers.get("webhook-id") ?? "",
-      "webhook-timestamp": req.headers.get("webhook-timestamp") ?? "",
-      "webhook-signature": req.headers.get("webhook-signature") ?? "",
+      "webhook-id": req.headers.get("svix-id") ?? req.headers.get("webhook-id") ?? "",
+      "webhook-timestamp": req.headers.get("svix-timestamp") ?? req.headers.get("webhook-timestamp") ?? "",
+      "webhook-signature": req.headers.get("svix-signature") ?? req.headers.get("webhook-signature") ?? "",
     };
     try {
       wh.verify(payload, headers);
