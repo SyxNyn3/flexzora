@@ -25,8 +25,11 @@ interface PageShellProps {
   className?: string;
 }
 
+// Left-anchored (Worker UX slice 1): content starts at a fixed home
+// position beside the sidebar at every viewport width — Linear pattern.
+// Standalone public pages that need centering pass mx-auto via className.
 export const PageShell: React.FC<PageShellProps> = ({ width = 'content', children, className }) => (
-  <div className={`mx-auto w-full ${WIDTH_CLASS[width]} px-4 sm:px-6 lg:px-8 py-6 sm:py-8 ${className ?? ''}`}>
+  <div className={`w-full ${WIDTH_CLASS[width]} px-4 sm:px-6 lg:px-8 py-6 sm:py-8 ${className ?? ''}`}>
     {children}
   </div>
 );
@@ -102,6 +105,6 @@ export const StickyActionBar: React.FC<StickyActionBarProps> = ({ children, clas
       'pb-[max(0.75rem,env(safe-area-inset-bottom))]'
     } ${className ?? ''}`}
   >
-    <div className="mx-auto flex w-full max-w-5xl items-center gap-3">{children}</div>
+    <div className="flex w-full max-w-5xl items-center gap-3">{children}</div>
   </div>
 );

@@ -99,7 +99,7 @@ const InvitePage: React.FC = () => {
   }, [user, invite?.state, accepted]);
 
   return (
-    <PageShell width="narrow" className="py-16">
+    <PageShell width="narrow" className="mx-auto py-16">
       <Card>
         <CardContent className="p-8 space-y-5 text-center">
           {!loaded || authLoading ? (
