@@ -18,7 +18,7 @@ const SocialLinks: React.FC<{ className?: string }> = ({ className = '' }) => (
       href={SOCIAL_LINKS.instagram}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 text-zinc-500 transition-colors hover:text-white"
+      className="inline-flex items-center gap-1.5 text-white/60 transition-colors hover:text-white"
     >
       <Instagram className="h-4 w-4" />
       Instagram
@@ -27,7 +27,7 @@ const SocialLinks: React.FC<{ className?: string }> = ({ className = '' }) => (
       href={SOCIAL_LINKS.facebookPage}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 text-zinc-500 transition-colors hover:text-white"
+      className="inline-flex items-center gap-1.5 text-white/60 transition-colors hover:text-white"
     >
       <Facebook className="h-4 w-4" />
       Facebook
@@ -36,7 +36,7 @@ const SocialLinks: React.FC<{ className?: string }> = ({ className = '' }) => (
       href={SOCIAL_LINKS.crewGroup}
       target="_blank"
       rel="noreferrer"
-      className="text-zinc-500 transition-colors hover:text-white"
+      className="text-white/60 transition-colors hover:text-white"
     >
       Join the Flexzora Crew group
     </a>
