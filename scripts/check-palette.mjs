@@ -39,7 +39,8 @@ function* walk(dir) {
 // Documented exceptions — hardcoded values that are data or third-party
 // config, not theme surfaces. Format: "path/fragment :: literal".
 const ALLOW = [
-  'src/components/calendar/CalendarView.tsx :: #3B82F6',   // user note-color data + picker swatches
+  // (CalendarView note-hex allowlist removed — Worker UX item 4 moved
+  //  note colors to token accents + stored user values.)
   'src/components/dealMemos/SignaturePad.tsx :: #111827', // ink on white signature canvas
   'src/components/payments/StripeCheckout.tsx :: #3b82f6', // Stripe Appearance API requires hex
   'src/components/payments/StripeCheckout.tsx :: #ffffff',
@@ -51,6 +52,14 @@ const ALLOW = [
   'src/components/payments/StripePaymentForm.tsx :: #ef4444',
   'src/index.css :: rgba(0, 0, 0, 0.05)',                  // token-definition file
   'src/lib/marketplace/service.ts :: #3B82F6',             // stored event-color default (data)
+  // Worker UX item 4 — calendar color engine computes colors at runtime
+  // from resolved tokens/user hex; these literals are code/comments, not
+  // theme surfaces.
+  'src/components/calendar/CalendarColorLegend.tsx :: #3B82F6', // hex-format example text
+  'src/lib/calendarColors.ts :: rgb(r, g, b)',             // computed-style format comment
+  'src/lib/calendarColors.ts :: rgb()',                    // doc comment
+  'src/lib/calendarColors.ts :: rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})', // runtime-computed chip color
+  'src/lib/calendarColors.ts :: rgb(${edgeRgb[0] | 0}, ${edgeRgb[1] | 0}, ${edgeRgb[2] | 0})',
 ];
 const norm = (p) => p.split(path.sep).join('/');
 

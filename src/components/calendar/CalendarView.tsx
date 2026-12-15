@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTheme } from 'next-themes';
 import { Calendar, momentLocalizer, View, Views } from 'react-big-calendar';
 import moment from 'moment';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,6 +30,14 @@ import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import ConnectNudge from '@/components/integrations/ConnectNudge';
+import CalendarColorLegend from '@/components/calendar/CalendarColorLegend';
+import {
+  CalendarColorPrefs,
+  chipStyleFor,
+  loadCalendarColors,
+  saveCalendarColors,
+  CURATED_ACCENTS,
+} from '@/lib/calendarColors';
 import { PageShell, PageHeader } from '@/components/layout/PageShell';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 
@@ -141,7 +150,22 @@ const CalendarView: React.FC = () => {
   const [content, setContent] = useState('');
   const [reminderTime, setReminderTime] = useState('09:00');
   const [reminderPriority, setReminderPriority] = useState<'low' | 'medium' | 'high'>('medium');
-  const [noteColor, setNoteColor] = useState('#3B82F6');
+  // Worker UX item 4: per-note accent defaults to the worker's chosen
+  // 'note' category color; stored per-note colors still win on render.
+  const [noteColor, setNoteColor] = useState('var(--secondary)');
+
+  // Calendar chip colors — per-worker prefs (localStorage interim store).
+  // useTheme() subscribes so a light/dark flip re-renders chips with the
+  // new theme's token values.
+  useTheme(); // subscribe: re-render chips when light/dark flips
+  const [colorPrefs, setColorPrefs] = useState<CalendarColorPrefs>(() => loadCalendarColors(profile?.id));
+  useEffect(() => {
+    setColorPrefs(loadCalendarColors(profile?.id));
+  }, [profile?.id]);
+  const handleColorPrefsChange = (next: CalendarColorPrefs) => {
+    setColorPrefs(next);
+    saveCalendarColors(profile?.id, next);
+  };
 
   useEffect(() => {
     if (profile) {
@@ -173,6 +197,7 @@ const CalendarView: React.FC = () => {
 
   const handleSelectSlot = ({ start }: { start: Date }) => {
     setSelectedDate(start);
+    setNoteColor(colorPrefs.note.accent);
     setShowAddDialog(true);
   };
 
@@ -336,47 +361,44 @@ const CalendarView: React.FC = () => {
     setContent('');
     setReminderTime('09:00');
     setReminderPriority('medium');
-    setNoteColor('#3B82F6');
+    setNoteColor(colorPrefs.note.accent);
   };
 
+  // Worker UX item 4 — approved category defaults, worker-customizable via
+  // the legend picker. Status → category:
+  //   booked     amber       accepted / in_progress / confirmed (incl.
+  //                          work_record projections, which carry no
+  //                          metadata.status and fall back to 'confirmed')
+  //   offer      gray + amber edge   published / open / unknown gig status
+  //   completed  muted gray  completed
+  //   reminder   red         high priority only; medium/low stay muted —
+  //                          the 🔔 + priority label carry the meaning so
+  //                          hue is never the only signal
+  //   note       per-note stored color wins; falls back to the worker's
+  //              'note' category color (existing rows keep their hex)
   const eventStyleGetter = (event: CalendarEvent) => {
-    let backgroundColor = 'hsl(var(--secondary))';
-    
     if (event.type === 'note') {
-      backgroundColor = (event.resource as CalendarNote).color;
-    } else if (event.type === 'reminder') {
-      const reminder = event.resource as CalendarReminder & { metadata?: { completed?: boolean } };
-      // Completion is stored in metadata.completed — the top-level field
-      // never existed, so completed reminders never rendered gray.
-      if (reminder.metadata?.completed) {
-        backgroundColor = 'hsl(var(--muted-foreground))'; // Gray for completed
-      } else {
-        switch (reminder.priority) {
-          case 'high': backgroundColor = 'hsl(var(--destructive))'; break;
-          case 'medium': backgroundColor = 'hsl(var(--warning))'; break;
-          case 'low': backgroundColor = 'hsl(var(--success))'; break;
-        }
-      }
-    } else {
-      // Gig events
-      switch (event.status) {
-        case 'published': backgroundColor = 'hsl(var(--secondary))'; break;
-        case 'in_progress': backgroundColor = 'hsl(var(--success))'; break;
-        case 'completed': backgroundColor = 'hsl(var(--muted-foreground))'; break;
-        case 'accepted': backgroundColor = 'hsl(var(--success))'; break;
-      }
+      const stored = (event.resource as CalendarNote).color;
+      return { style: chipStyleFor(stored || colorPrefs.note.accent) };
     }
-
-    return {
-      style: {
-        backgroundColor,
-        borderRadius: '4px',
-        opacity: 0.8,
-        color: 'white',
-        border: '0px',
-        display: 'block',
-      },
-    };
+    if (event.type === 'reminder') {
+      const reminder = event.resource as CalendarReminder & { metadata?: { completed?: boolean } };
+      const accent =
+        reminder.metadata?.completed || reminder.priority !== 'high'
+          ? 'var(--muted-foreground)'
+          : colorPrefs.reminder.accent;
+      return { style: chipStyleFor(accent) };
+    }
+    // Gig / work-record events — metadata.status is the gig lifecycle
+    // state; work_record projections have none and read as 'confirmed'.
+    const status = event.status;
+    if (status === 'completed') {
+      return { style: chipStyleFor(colorPrefs.completed.accent) };
+    }
+    if (status === 'accepted' || status === 'in_progress' || status === 'confirmed') {
+      return { style: chipStyleFor(colorPrefs.booked.accent) };
+    }
+    return { style: chipStyleFor(colorPrefs.offer.accent, colorPrefs.offer.edge) };
   };
 
   const getStatusColor = (status: string) => {
@@ -496,31 +518,14 @@ const CalendarView: React.FC = () => {
             />
           </div>
           
-          {/* Legend */}
+          {/* Legend — Worker UX item 4: swatches double as the per-worker
+              color picker (curated accents + guarded custom hex). */}
           <div className="mt-4 p-4 bg-muted/50 rounded-lg">
             <h3 className="font-medium mb-2">Legend</h3>
-            <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-primary rounded mr-2"></div>
-                <span>Gigs</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-success rounded mr-2"></div>
-                <span>In Progress</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-secondary rounded mr-2"></div>
-                <span>Notes</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-amber rounded mr-2"></div>
-                <span>Reminders</span>
-              </div>
-              <div className="flex items-center">
-                <div className="w-4 h-4 bg-muted-foreground rounded mr-2"></div>
-                <span>Completed</span>
-              </div>
-            </div>
+            <CalendarColorLegend prefs={colorPrefs} onChange={handleColorPrefsChange} />
+            <p className="text-xs text-muted-foreground mt-2">
+              Click a swatch to customize. Colors are saved on this device.
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -768,15 +773,25 @@ const CalendarView: React.FC = () => {
             {addType === 'note' && (
               <div>
                 <Label>Color</Label>
-                <div className="flex space-x-2 mt-2">
-                  {['#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444', '#6B7280'].map((color) => (
-                    <button
-                      key={color}
-                      className={`w-8 h-8 rounded-full border-2 ${noteColor === color ? 'border-border' : 'border-input'}`}
-                      style={{ backgroundColor: color }}
-                      onClick={() => setNoteColor(color)}
-                    />
-                  ))}
+                {/* Worker UX item 4: note swatches are the same curated
+                    token accents as the legend picker — stored on the note
+                    row, so each note keeps its own color. */}
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {CURATED_ACCENTS.map((c) => {
+                    const s = chipStyleFor(c.value);
+                    const active = noteColor === c.value;
+                    return (
+                      <button
+                        key={c.value}
+                        type="button"
+                        title={c.label}
+                        aria-label={c.label}
+                        className={`w-8 h-8 rounded-md border-2 ${active ? 'border-foreground' : 'border-transparent hover:border-border'}`}
+                        style={{ backgroundColor: s.backgroundColor, borderLeft: s.borderLeft }}
+                        onClick={() => setNoteColor(c.value)}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
