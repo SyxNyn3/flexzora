@@ -2,7 +2,7 @@
 -- operations (privacy invariant 1), unique link, work_records FK seam,
 -- and the my_rate_cents owner-only posture (invariant 2).
 BEGIN;
-SELECT plan(13);
+SELECT plan(14);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)
 VALUES
