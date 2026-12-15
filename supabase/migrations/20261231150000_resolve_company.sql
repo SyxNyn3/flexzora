@@ -152,3 +152,25 @@ $$;
 
 REVOKE ALL ON FUNCTION public.resolve_company(text, text, text, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.resolve_company(text, text, text, text, text) TO authenticated;
+
+-- ============================================================================
+-- 3. Unclaimed records must confer no powers (privacy invariant 4).
+--    companies_seed_owner_member auto-creates an OWNER membership for
+--    created_by on every insert — correct for company-created rows, but a
+--    worker-contributed unclaimed record would hand the contributor owner
+--    powers over a catalog entry. Gate the seed on trust_tier: unclaimed
+--    rows never seed membership. claimed/verified rows are unchanged.
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.company_members_seed_owner() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, extensions, pg_catalog
+AS $$
+BEGIN
+  IF NEW.created_by IS NOT NULL AND NEW.trust_tier <> 'unclaimed' THEN
+    INSERT INTO public.company_members (company_id, profile_id, member_role)
+    VALUES (NEW.id, NEW.created_by, 'owner')
+    ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NEW;
+END $$;

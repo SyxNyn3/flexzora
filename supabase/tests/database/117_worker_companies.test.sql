@@ -35,9 +35,13 @@ SELECT has_table('public', 'worker_companies', 'worker_companies exists');
 SELECT col_type_is('public', 'worker_companies', 'my_rate_cents', 'bigint', 'my_rate_cents is bigint');
 SELECT col_default_is('public', 'worker_companies', 'relationship', 'works_for', 'relationship default');
 
--- FK seam closed.
-SELECT has_fk('public', 'work_records', 'work_records_worker_company_id_fkey',
-              'work_records.worker_company_id FK exists');
+-- FK seam closed (pgTAP has_fk has no 4-arg constraint-name form — assert
+-- via the catalog instead).
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_constraint
+          WHERE conname = 'work_records_worker_company_id_fkey'
+            AND conrelid = 'public.work_records'::regclass),
+  'work_records.worker_company_id FK exists');
 
 -- Owner session.
 SET LOCAL ROLE authenticated;
