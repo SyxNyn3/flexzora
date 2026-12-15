@@ -12,8 +12,9 @@ import { UserPlus, UserRound } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCompanyMemberships, useMyCompany } from '@/hooks/useMarketplace';
 import { MembershipService } from '@/lib/membership/service';
-import { CompanyMemberEntry, CompanyMemberRole } from '@/lib/types';
+import { CompanyInvite, CompanyMemberEntry, CompanyMemberRole } from '@/lib/types';
 import { PageShell } from '@/components/layout/PageShell';
+import { MailPlus, X } from 'lucide-react';
 
 const ROLE_LABELS: Record<CompanyMemberRole, string> = {
   owner: 'Owner',
@@ -35,11 +36,15 @@ const TeamPage: React.FC = () => {
   const { memberships } = useCompanyMemberships();
 
   const [members, setMembers] = useState<CompanyMemberEntry[]>([]);
+  const [invites, setInvites] = useState<CompanyInvite[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [newRole, setNewRole] = useState<CompanyMemberRole>('staff');
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<CompanyMemberRole>('staff');
+  const [inviting, setInviting] = useState(false);
 
   // The caller's own role in THIS company decides whether management controls
   // render at all. useMyCompany picks the first membership, so match on
@@ -54,9 +59,13 @@ const TeamPage: React.FC = () => {
       return;
     }
     setLoading(true);
-    const { data, error } = await MembershipService.listMembers(company.id);
+    const [{ data, error }, { data: inviteData }] = await Promise.all([
+      MembershipService.listMembers(company.id),
+      MembershipService.listInvites(company.id),
+    ]);
     if (error) toast.error(error);
     setMembers(data);
+    setInvites(inviteData ?? []);
     setLoading(false);
   }, [company?.id]);
 
@@ -81,6 +90,50 @@ const TeamPage: React.FC = () => {
     toast.success(`Added ${trimmed} as ${ROLE_LABELS[newRole].toLowerCase()}`);
     setEmail('');
     setNewRole('staff');
+    refresh();
+  };
+
+  // CS-1 item 2: invite-by-email for people WITHOUT a Flexzora account.
+  // createInvite mints the token row; sendInviteEmail fires the edge
+  // function which re-authorizes and mails the /invite/:token link.
+  const sendInvite = async () => {
+    if (!company?.id) return;
+    const trimmed = inviteEmail.trim();
+    if (!trimmed) {
+      toast.error('Enter an email address');
+      return;
+    }
+    setInviting(true);
+    const { data: inviteId, error } = await MembershipService.createInvite(company.id, trimmed, inviteRole);
+    if (error) {
+      setInviting(false);
+      toast.error(error);
+      return;
+    }
+    const { error: sendError } = await MembershipService.sendInviteEmail(inviteId!);
+    setInviting(false);
+    if (sendError) {
+      // The invite exists but mail failed — it stays pending and can be
+      // re-sent by inviting again (resend auto-revokes the stale one).
+      toast.error(`Invite created but the email didn't send: ${sendError}`);
+      refresh();
+      return;
+    }
+    toast.success(`Invite sent to ${trimmed}`);
+    setInviteEmail('');
+    setInviteRole('staff');
+    refresh();
+  };
+
+  const revokeInvite = async (invite: CompanyInvite) => {
+    setBusyId(invite.id);
+    const { error } = await MembershipService.revokeInvite(invite.id);
+    setBusyId(null);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    toast.success(`Invite to ${invite.email} revoked`);
     refresh();
   };
 
@@ -190,6 +243,80 @@ const TeamPage: React.FC = () => {
                 {adding ? 'Adding…' : 'Add member'}
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {canManage && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Invite someone new</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {/* Token invite for people without an account — they get an
+                email link that attaches the invite to signup. Existing
+                accounts keep using "Add a member" above. */}
+            <p className="mb-3 text-sm text-muted-foreground">
+              They'll get an email link that adds them to the team when they sign up. Invites expire in 14 days and work once.
+            </p>
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-64 flex-1 space-y-1">
+                <Label htmlFor="invite-email">Email</Label>
+                <Input
+                  id="invite-email"
+                  type="email"
+                  placeholder="new-teammate@example.com"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && sendInvite()}
+                />
+              </div>
+              <div className="w-36 space-y-1">
+                <Label>Role</Label>
+                <Select value={inviteRole} onValueChange={(v) => setInviteRole(v as CompanyMemberRole)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {/* Only an owner can mint an owner invite — mirrors the
+                        server-side escalation guard. */}
+                    {(myRole === 'owner' ? ALL_ROLES : (['admin', 'staff'] as CompanyMemberRole[])).map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {ROLE_LABELS[r]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button onClick={sendInvite} disabled={inviting}>
+                <MailPlus className="mr-2 h-4 w-4" />
+                {inviting ? 'Sending…' : 'Send invite'}
+              </Button>
+            </div>
+            {invites.some((i) => !i.accepted_at && !i.revoked_at && new Date(i.expires_at) > new Date()) && (
+              <div className="mt-4 space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pending invites</p>
+                {invites
+                  .filter((i) => !i.accepted_at && !i.revoked_at && new Date(i.expires_at) > new Date())
+                  .map((i) => (
+                    <div key={i.id} className="flex items-center gap-3 rounded-md border border-border/60 px-3 py-2 text-sm">
+                      <span className="flex-1 truncate">{i.email}</span>
+                      <Badge variant="outline">{ROLE_LABELS[i.member_role]}</Badge>
+                      <span className="text-xs text-muted-foreground">
+                        expires {new Date(i.expires_at).toLocaleDateString()}
+                      </span>
+                      <Button
+                        size="icon" variant="ghost"
+                        disabled={busyId === i.id}
+                        onClick={() => revokeInvite(i)}
+                        aria-label={`Revoke invite to ${i.email}`}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

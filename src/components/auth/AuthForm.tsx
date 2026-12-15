@@ -83,6 +83,10 @@ type SignUpForm = z.infer<typeof signUpSchema>;
 const AuthForm: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [view, setView] = useState<AuthView>(searchParams.get('mode') === 'signup' ? 'signup' : 'signin');
+  // CS-1 item 2: company invite token riding through auth. Persisted to
+  // localStorage so it survives the email-confirmation round trip;
+  // PendingInviteAcceptor redeems it wherever the user lands authed.
+  const inviteToken = searchParams.get('invite');
   const isSignUp = view === 'signup';
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
@@ -100,6 +104,13 @@ const AuthForm: React.FC = () => {
     const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
     return () => clearTimeout(t);
   }, [resendCooldown]);
+
+  // Carry the invite token through every auth outcome. localStorage is the
+  // durable carrier (email-confirm path loses the URL); the ?invite= param
+  // is kept on redirects so InvitePage/PendingInviteAcceptor can also see it.
+  useEffect(() => {
+    if (inviteToken) localStorage.setItem('fz:pending-invite', inviteToken);
+  }, [inviteToken]);
 
   const signInForm = useForm<SignInForm>({
     resolver: zodResolver(signInSchema),
@@ -146,8 +157,9 @@ const AuthForm: React.FC = () => {
         toast.success('Welcome back!', {
           description: 'You have been signed in successfully.',
         });
-        // Navigate immediately to prevent blank screen
-        navigate('/dashboard', { replace: true });
+        // Navigate immediately to prevent blank screen. With an invite
+        // token, land on /invite/:token — it auto-accepts for authed users.
+        navigate(inviteToken ? `/invite/${inviteToken}` : '/dashboard', { replace: true });
       }
     } catch (err) {
       setError(friendlyAuthError(err instanceof Error ? err.message : 'An error occurred during sign in'));
@@ -190,7 +202,12 @@ const AuthForm: React.FC = () => {
         toast.success('Account created successfully!', {
           description: 'Welcome to FlexZora! Your account has been created.',
         });
-        navigate(data.role === 'company' ? '/company-setup' : '/dashboard', { replace: true });
+        navigate(
+          inviteToken
+            ? `/invite/${inviteToken}`
+            : data.role === 'company' ? '/company-setup' : '/dashboard',
+          { replace: true },
+        );
       } else {
         // Email verification is ON: no session until the link in their inbox
         // is clicked. Show the check-email state instead of dumping them on a

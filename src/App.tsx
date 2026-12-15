@@ -48,6 +48,8 @@ const ExportsPage = lazy(() => import('@/pages/company/ExportsPage'));
 const AlertsPage = lazy(() => import('@/pages/company/AlertsPage'));
 const CertReviewPage = lazy(() => import('@/pages/company/CertReviewPage'));
 const TeamPage = lazy(() => import('@/pages/company/TeamPage'));
+const InvitePage = lazy(() => import('@/pages/InvitePage'));
+const PendingInviteAcceptor = lazy(() => import('@/components/invites/PendingInviteAcceptor'));
 const ShiftMarketplacePage = lazy(() => import('@/pages/worker/ShiftMarketplacePage'));
 const CrewBoardPage = lazy(() => import('@/pages/worker/CrewBoardPage'));
 const CrewHubPage = lazy(() => import('@/pages/worker/CrewHubPage'));
@@ -174,7 +176,14 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {/* CS-1: redeems ?invite=/stored invite tokens wherever an authed
+          user lands (post-signup email-confirm path included). */}
+      <PendingInviteAcceptor />
+    </>
+  );
 };
 
 const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -320,6 +329,9 @@ const AppRoutes: React.FC = () => {
             the link creates a session that would bounce users to /dashboard
             before they could set a new password. */}
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        {/* CS-1 item 2: company invite landing — public so invitees without
+            accounts can reach it; authed users auto-accept on the page. */}
+        <Route path="/invite/:token" element={<InvitePage />} />
         <Route
           path="/dashboard"
           element={

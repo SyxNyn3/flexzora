@@ -411,6 +411,26 @@ export interface CompanyMemberEntry {
   created_at: string;
 }
 
+/** Row shape returned by list_company_invites() — token is never exposed. */
+export interface CompanyInvite {
+  id: string;
+  email: string;
+  member_role: CompanyMemberRole;
+  expires_at: string;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+/** Display payload from get_company_invite() — what /invite/:token renders. */
+export interface CompanyInvitePreview {
+  company_name: string;
+  invited_email: string;
+  member_role: CompanyMemberRole;
+  expires_at: string;
+  state: 'pending' | 'expired' | 'used' | 'revoked';
+}
+
 export interface Company {
   id: string;
   name: string;
