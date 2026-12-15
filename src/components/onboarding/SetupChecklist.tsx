@@ -101,6 +101,15 @@ export default function SetupChecklist() {
           .from('worker_skills').select('id', { count: 'exact', head: true })
           .eq('worker_id', profile.id);
         const companies = await fetchOnboardingCompanies();
+        // C2-1: done-signal is a worker_companies link. Pre-migration the
+        // table doesn't exist — fall back to the legacy companies list so
+        // the step still reflects reality until the catalog lands.
+        const { count: myCompanyLinks, error: wcError } = await supabase
+          .from('worker_companies').select('id', { count: 'exact', head: true })
+          .eq('worker_id', profile.id);
+        const companiesDone = wcError
+          ? (companies.data?.length ?? 0) > 0
+          : (myCompanyLinks ?? 0) > 0;
         if (cancelled) return;
         const hasSkills = (skills ?? 0) > 0;
         const hasPhone = !!profile.phone;
@@ -111,15 +120,13 @@ export default function SetupChecklist() {
             : 'Add a phone number for call texts.';
         setSteps([
           {
-            // Optional seam: when the catalog thin slice (C2-1) ships, this
-            // step's link becomes the company picker and its done-signal a
-            // worker_companies row. Until then it links to the existing
-            // per-company surface and never gates checklist retirement.
+            // C2-1: links to the My companies picker. Optional — never
+            // gates checklist retirement (pre- or post-catalog).
             label: 'Add your companies',
-            to: '/start-pack',
-            done: (companies.data?.length ?? 0) > 0,
+            to: '/my-companies',
+            done: companiesDone,
             optional: true,
-            hint: 'Who do you work for? Your companies, rates, and start packs live here.',
+            hint: 'Who do you work with? Your companies, rates, and invoice settings stay private to you.',
           },
           {
             label: 'Forward your gig email',

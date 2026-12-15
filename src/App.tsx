@@ -56,6 +56,7 @@ const CrewHubPage = lazy(() => import('@/pages/worker/CrewHubPage'));
 const PayoutsPage = lazy(() => import('@/pages/worker/PayoutsPage'));
 const LedgerPage = lazy(() => import('@/pages/worker/LedgerPage'));
 const StartPackPage = lazy(() => import('@/pages/worker/StartPackPage'));
+const MyCompaniesPage = lazy(() => import('@/pages/worker/MyCompaniesPage'));
 const DealMemosPage = lazy(() => import('@/pages/worker/DealMemosPage'));
 const InvoicesPage = lazy(() => import('@/pages/worker/InvoicesPage'));
 const CompanyDealMemosPage = lazy(() => import('@/pages/company/CompanyDealMemosPage'));
@@ -713,6 +714,18 @@ const AppRoutes: React.FC = () => {
             <ProtectedRoute><RoleRoute role="worker">
               <Layout>
                 <StartPackPage />
+              </Layout>
+            </RoleRoute></ProtectedRoute>
+          }
+        />
+        {/* C2-1 "My companies" — worker's private company list + catalog
+            picker. Onboarding step target; also linked from Profile. */}
+        <Route
+          path="/my-companies"
+          element={
+            <ProtectedRoute><RoleRoute role="worker">
+              <Layout>
+                <MyCompaniesPage />
               </Layout>
             </RoleRoute></ProtectedRoute>
           }

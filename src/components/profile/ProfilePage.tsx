@@ -36,6 +36,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import PortfolioSection from './PortfolioSection';
+import MyCompaniesCard from '@/components/companies/MyCompaniesCard';
 import { PageShell, PageHeader } from '@/components/layout/PageShell';
 
 const profileSchema = z.object({
@@ -877,6 +878,10 @@ const ProfilePage: React.FC = () => {
               </CardContent>
             </Card>
           )}
+
+          {/* My companies — C2-1 catalog picker. Worker-private links;
+              skippable, never gates anything. */}
+          {profile.role === 'worker' && <MyCompaniesCard />}
 
           {/* Certifications - Only for workers */}
           {profile.role === 'worker' && (

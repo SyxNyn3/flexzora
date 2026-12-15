@@ -27,6 +27,11 @@ export interface Database {
         // legitimate client-side update path.
         Update: never;
       };
+      worker_companies: {
+        Row: WorkerCompany;
+        Insert: Omit<WorkerCompany, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<WorkerCompany, 'id' | 'worker_id' | 'company_id' | 'created_at' | 'updated_at'>>;
+      };
       skills: {
         Row: Skill;
         Insert: Omit<Skill, 'id' | 'created_at'>;
@@ -443,6 +448,48 @@ export interface Company {
   created_by: string;
   created_at: string;
   updated_at: string;
+  // Catalog thin slice (C1-1) — populated once the catalog migration lands.
+  city?: string | null;
+  region?: string | null;
+  trust_tier?: 'unclaimed' | 'claimed' | 'verified';
+}
+
+/** worker_companies row (C1-2) — worker-private company link. */
+export interface WorkerCompany {
+  id: string;
+  worker_id: string;
+  company_id: string;
+  relationship: 'works_for' | 'worked_for' | 'prospect';
+  my_rate_cents: number | null;
+  my_contact_name: string | null;
+  my_contact_email: string | null;
+  invoice_settings: Record<string, unknown>;
+  notes: string | null;
+  source: 'signup' | 'manual' | 'backfill' | 'offer';
+  created_at: string;
+  updated_at: string;
+}
+
+/** search_companies RPC row (D1/Item 4) — safe catalog fields only. */
+export interface CatalogCompanyResult {
+  company_id: string;
+  name: string;
+  city: string | null;
+  region: string | null;
+  trust_tier: 'unclaimed' | 'claimed' | 'verified';
+  /** D1 aggregate — non-null only at >=5 crew; null below threshold. */
+  crew_count: number | null;
+}
+
+/** resolve_company RPC row (C1-3). */
+export interface ResolveCompanyResult {
+  company_id: string;
+  match_tier: 'domain' | 'name' | 'candidate' | 'created';
+}
+
+/** worker_companies row joined to its catalog company for display. */
+export interface WorkerCompanyLink extends WorkerCompany {
+  company?: Pick<Company, 'id' | 'name' | 'city' | 'region' | 'trust_tier'> | null;
 }
 
 export interface Skill {
