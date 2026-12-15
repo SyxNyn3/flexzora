@@ -12,6 +12,7 @@ import { CertService } from '@/lib/certs/service';
 import type { PendingReview } from '@/lib/certs/service';
 import { ComplianceService, DOC_TYPE_LABELS } from '@/lib/compliance/service';
 import type { PendingComplianceReview } from '@/lib/compliance/service';
+import { PageShell } from '@/components/layout/PageShell';
 
 const CertReviewPage: React.FC = () => {
   const { company } = useMyCompany();
@@ -83,7 +84,7 @@ const CertReviewPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-6">
+    <PageShell width="narrow" className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -259,7 +260,7 @@ const CertReviewPage: React.FC = () => {
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 };
 

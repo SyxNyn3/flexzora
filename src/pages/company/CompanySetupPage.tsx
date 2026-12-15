@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Building2, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { PageShell } from '@/components/layout/PageShell';
 
 // Company setup — the open front door for production companies.
 // Any authenticated user can create a company here (worker-profile accounts
@@ -59,7 +60,8 @@ const CompanySetupPage: React.FC = () => {
 
   if (done) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16">
+      <PageShell width="narrow">
+        <div className="mx-auto max-w-lg">
         <Card>
           <CardContent className="p-8 text-center space-y-4">
             <CheckCircle2 className="w-12 h-12 text-success mx-auto" />
@@ -78,12 +80,14 @@ const CompanySetupPage: React.FC = () => {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-12">
+    <PageShell width="narrow">
+      <div className="mx-auto max-w-xl">
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-2">
           <div className="w-10 h-10 bg-primary/15 rounded-lg flex items-center justify-center">
@@ -135,7 +139,8 @@ const CompanySetupPage: React.FC = () => {
           </Button>
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </PageShell>
   );
 };
 

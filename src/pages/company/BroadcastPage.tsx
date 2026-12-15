@@ -18,6 +18,7 @@ import { useEvents, useMyCompany } from '@/hooks/useMarketplace';
 import { supabase } from '@/lib/supabase';
 import { BroadcastService } from '@/lib/broadcast/service';
 import { Broadcast, BroadcastAudience, BroadcastRecipient } from '@/lib/types';
+import { PageShell } from '@/components/layout/PageShell';
 
 const AUDIENCE_LABELS: Record<BroadcastAudience, string> = {
   all: 'Whole roster + staff',
@@ -144,7 +145,7 @@ const BroadcastPage: React.FC = () => {
   const shiftName = (b: Broadcast) => shifts.find((s) => s.id === b.shift_id)?.title ?? b.shift_id?.slice(0, 8);
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Megaphone className="w-6 h-6" /> Broadcast
@@ -353,7 +354,7 @@ const BroadcastPage: React.FC = () => {
           )}
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 };
 

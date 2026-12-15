@@ -12,6 +12,7 @@ import {
   DealMemo,
 } from '@/lib/dealMemos';
 import { FileDown, Send, Ban } from 'lucide-react';
+import { PageShell } from '@/components/layout/PageShell';
 
 // Company deal memos — two jobs on one screen:
 //   1) Send: confirmed assignments on the company's shifts that don't have a
@@ -129,7 +130,7 @@ const CompanyDealMemosPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <PageShell width="content">
       <h1 className="text-3xl font-bold mb-1">Deal memos</h1>
       <p className="text-muted-foreground mb-6">
         Send signed agreements for confirmed calls. Workers sign digitally; the memo is kept on file.
@@ -214,7 +215,7 @@ const CompanyDealMemosPage: React.FC = () => {
           ))}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 };
 

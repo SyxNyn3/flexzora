@@ -13,6 +13,7 @@ import {
 import { useMyCompany } from '@/hooks/useMarketplace';
 import { AlertService } from '@/lib/alerts/service';
 import type { AlertKind, AlertStatus, CompanyAlert } from '@/lib/types';
+import { PageShell } from '@/components/layout/PageShell';
 
 const KIND_META: Record<AlertKind, { label: string; icon: React.ElementType }> = {
   unfilled_call: { label: 'Unfilled call', icon: Users },
@@ -85,7 +86,7 @@ const AlertsPage: React.FC = () => {
   }, [alerts]);
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-6">
+    <PageShell width="narrow" className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -175,7 +176,7 @@ const AlertsPage: React.FC = () => {
           })}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 };
 

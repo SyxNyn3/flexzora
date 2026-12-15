@@ -175,25 +175,44 @@ const Navbar: React.FC = () => {
   const workerPaths = new Set(workerNavItems.map((i) => i.path));
   const footerPaths = new Set(['/feed', '/profile', '/integrations']);
 
-  const companyNavItems: NavItem[] = [
-    { path: '/dashboard', label: 'Dashboard', icon: Briefcase },
-    { path: '/events', label: 'Events', icon: CalendarDays },
-    { path: '/timesheets', label: 'Timesheets', icon: Calendar },
-    { path: '/roster', label: 'Roster', icon: Users },
-    { path: '/import', label: 'Import', icon: Upload },
-    { path: '/staff', label: 'Staff', icon: Users },
-    { path: '/team', label: 'Team', icon: UserCog },
-    { path: '/broadcast', label: 'Broadcast', icon: Megaphone },
-    { path: '/ops', label: 'Ops', icon: KanbanSquare },
-    { path: '/exports', label: 'Exports', icon: FileDown },
-    { path: '/deal-memos/manage', label: 'Deal memos', icon: FileSignature },
-    { path: '/alerts', label: 'Alerts', icon: AlertTriangle },
-    { path: '/cert-reviews', label: 'Cert reviews', icon: ShieldCheck },
-    ...(COPILOT_ENABLED ? [{ path: '/copilot', label: 'Copilot', icon: Sparkles }] : []),
-    { path: '/gigs', label: 'Gigs', icon: Briefcase },
-    { path: '/workforce', label: 'Workforce', icon: Users },
-    { path: '/finances', label: 'Finances', icon: DollarSign },
+  // CS-1 item 1b: the flat 17-item company list is grouped into 6 sections
+  // mirroring the worker IA (Today / Production / People / Money / Comms /
+  // Tools). No routes change — same paths, same labels, same gates; only
+  // the chrome groups them. companyNavItems stays as the flat lookup for
+  // dedup + the dual-mode "Company" group.
+  const companyNavSections: NavSection[] = [
+    { label: 'Today', items: [
+      { path: '/dashboard', label: 'Dashboard', icon: Briefcase },
+    ]},
+    { label: 'Production', items: [
+      { path: '/events', label: 'Events', icon: CalendarDays },
+      { path: '/timesheets', label: 'Timesheets', icon: Calendar },
+      { path: '/roster', label: 'Roster', icon: Users },
+      { path: '/ops', label: 'Ops board', icon: KanbanSquare },
+    ]},
+    { label: 'People', items: [
+      { path: '/workforce', label: 'Workforce', icon: Users },
+      { path: '/staff', label: 'Staff', icon: Users },
+      { path: '/team', label: 'Team', icon: UserCog },
+      { path: '/cert-reviews', label: 'Cert reviews', icon: ShieldCheck },
+    ]},
+    { label: 'Money', items: [
+      { path: '/finances', label: 'Finances', icon: DollarSign },
+      { path: '/deal-memos/manage', label: 'Deal memos', icon: FileSignature },
+      { path: '/exports', label: 'Exports', icon: FileDown },
+    ]},
+    { label: 'Comms', items: [
+      { path: '/broadcast', label: 'Broadcast', icon: Megaphone },
+      { path: '/alerts', label: 'Alerts', icon: AlertTriangle },
+    ]},
+    { label: 'Tools', items: [
+      { path: '/import', label: 'Import', icon: Upload },
+      { path: '/gigs', label: 'Gigs', icon: Briefcase },
+      ...(COPILOT_ENABLED ? [{ path: '/copilot', label: 'Copilot', icon: Sparkles }] : []),
+    ]},
   ];
+
+  const companyNavItems: NavItem[] = companyNavSections.flatMap((s) => s.items);
 
   // A worker-profile account with a company_members row operates a company
   // under the same login — worker sections first, then the company items
@@ -349,7 +368,20 @@ const Navbar: React.FC = () => {
             {sectionToggle('Company', companyGroupItems.some(isItemActive), openSections['Company'] ?? companyGroupItems.some(isItemActive), 'company', inDrawer)}
             {(openSections['Company'] ?? companyGroupItems.some(isItemActive)) && (
               <div id="nav-section-company" className="space-y-1">
-                {companyGroupItems.map((item) => navLink(item, true, 'co-' + item.path, false, undefined, inDrawer))}
+                {/* CS-1: same 6-group IA as the company shell, rendered as
+                    labeled subgroups inside the single Company toggle. */}
+                {companyNavSections.map((sec) => {
+                  const items = sec.items.filter((i) => companyGroupItems.includes(i));
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={sec.label}>
+                      <div className="px-3 pt-3 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                        {sec.label}
+                      </div>
+                      {items.map((item) => navLink(item, true, 'co-' + item.path, false, undefined, inDrawer))}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -358,11 +390,55 @@ const Navbar: React.FC = () => {
     </>
   );
 
-  // Company-only shell: the flat list, unchanged destinations. Rail mode
-  // shows icons with tooltips; expanded shows the flat list as before.
+  // Company-only shell: the same 6-section grouping as the worker IA.
+  // Single-item sections render as a plain link (Today), multi-item
+  // sections collapse like worker sections. Storage keys are prefixed
+  // 'co:' so they can't collide with worker section prefs.
   const companyNavList = (railMode: boolean, inDrawer: boolean) => (
     <>
-      {companyNavItems.map((item) => navLink(item, false, item.path, railMode, undefined, inDrawer))}
+      {companyNavSections.map((section) => {
+        const anyActive = section.items.some(isItemActive);
+        const storageKey = `co:${section.label}`;
+        const open = openSections[storageKey] ?? anyActive;
+        if (railMode) {
+          return (
+            <div key={section.label}>
+              {section.label !== 'Today' && railDivider(storageKey)}
+              {section.items.map((item) => navLink(item, false, 'co-' + item.path, true, `Company · ${section.label}`))}
+            </div>
+          );
+        }
+        if (section.items.length === 1) {
+          return (
+            <div key={section.label} className="pt-2">
+              {navLink(section.items[0], false, section.label, false, undefined, inDrawer)}
+            </div>
+          );
+        }
+        return (
+          <div key={section.label}>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={`nav-section-${storageKey}`}
+              onClick={() => setOpenSections((prev) => ({ ...prev, [storageKey]: !open }))}
+              className={`w-full flex items-center justify-between px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                inDrawer ? 'min-h-[44px]' : ''
+              } ${
+                anyActive ? 'text-primary' : 'text-muted-foreground/70 hover:text-foreground'
+              }`}
+            >
+              {section.label}
+              <ChevronDown className={`w-3 h-3 transition-transform ${open ? '' : '-rotate-90'}`} />
+            </button>
+            {open && (
+              <div id={`nav-section-${storageKey}`} className="space-y-1">
+                {section.items.map((item) => navLink(item, true, 'co-' + item.path, false, undefined, inDrawer))}
+              </div>
+            )}
+          </div>
+        );
+      })}
       {profile?.role === 'admin' && navLink(waitlistItem, false, 'admin-waitlist', railMode, undefined, inDrawer)}
     </>
   );

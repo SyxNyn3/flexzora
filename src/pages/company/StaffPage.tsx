@@ -16,6 +16,7 @@ import { Pencil, Plus, Upload, UserRound } from 'lucide-react';
 import { useMyCompany } from '@/hooks/useMarketplace';
 import { StaffService, StaffMemberInput } from '@/lib/staff/service';
 import { StaffEmploymentType, StaffMember } from '@/lib/types';
+import { PageShell } from '@/components/layout/PageShell';
 
 const EMPLOYMENT_LABELS: Record<StaffEmploymentType, string> = {
   salaried: 'Salaried',
@@ -109,7 +110,7 @@ const StaffPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Staff</h1>
@@ -253,7 +254,7 @@ const StaffPage: React.FC = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   );
 };
 

@@ -16,6 +16,7 @@ import { useEvents, useMyCompany } from '@/hooks/useMarketplace';
 import { OpsService } from '@/lib/ops/service';
 import { StaffService } from '@/lib/staff/service';
 import { OpsColumn, OpsPriority, OpsTask, StaffMember } from '@/lib/types';
+import { PageShell } from '@/components/layout/PageShell';
 
 const COLUMNS: { key: OpsColumn; label: string }[] = [
   { key: 'todo', label: 'To do' },
@@ -169,7 +170,7 @@ const OpsBoardPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -287,7 +288,7 @@ const OpsBoardPage: React.FC = () => {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   );
 };
 

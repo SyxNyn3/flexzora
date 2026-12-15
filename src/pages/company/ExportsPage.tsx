@@ -12,6 +12,7 @@ import { toCsv, downloadFile } from '@/lib/export/csv';
 import { buildPdf, pdfLine } from '@/lib/export/pdf';
 import { buildCrewListRows, buildScheduleRows, buildStaffRows, gatherExportData } from '@/lib/export/service';
 import type { ExportData } from '@/lib/export/service';
+import { PageShell } from '@/components/layout/PageShell';
 
 const SECTIONS = [
   { key: 'crew', label: 'Crew list', hint: 'one row per worker — contacts, roles, events' },
@@ -101,7 +102,7 @@ const ExportsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
+    <PageShell width="content" className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <FileSpreadsheet className="w-6 h-6" /> Tour exports
@@ -172,7 +173,7 @@ const ExportsPage: React.FC = () => {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PageShell>
   );
 };
 

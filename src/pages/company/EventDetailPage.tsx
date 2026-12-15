@@ -21,6 +21,7 @@ import BudgetSummary from '@/components/marketplace/company/BudgetSummary';
 import StaffPanel from '@/components/staff/StaffPanel';
 import SwapQueue from '@/components/crew/SwapQueue';
 import { ArrowLeft, MapPin, Plus, Rocket, Users, Timer, UserX, UserRound } from 'lucide-react';
+import { PageShell } from '@/components/layout/PageShell';
 
 const EventDetailPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -140,12 +141,12 @@ const EventDetailPage: React.FC = () => {
   };
 
   if (event.loading || !event.data) {
-    return <div className="max-w-7xl mx-auto p-6"><Skeleton className="h-64 w-full" /></div>;
+    return <PageShell width="wide"><Skeleton className="h-64 w-full" /></PageShell>;
   }
   const ev = event.data;
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <Link to="/events" className="text-sm text-muted-foreground inline-flex items-center gap-1 hover:text-foreground/90">
@@ -274,7 +275,7 @@ const EventDetailPage: React.FC = () => {
           />
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   );
 };
 

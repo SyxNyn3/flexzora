@@ -16,6 +16,7 @@ import EventForm from '@/components/marketplace/company/EventForm';
 import FeedManager from '@/components/calendar/FeedManager';
 import { confirmedCount } from '@/components/marketplace/format';
 import { CalendarDays, MapPin, Plus, Rss, Users } from 'lucide-react';
+import { PageShell, CardGrid } from '@/components/layout/PageShell';
 
 const statusTone: Record<ProductionEvent['status'], string> = {
   draft: 'bg-muted text-foreground/80',
@@ -54,11 +55,11 @@ const EventsPage: React.FC = () => {
     return data;
   };
 
-  if (companyLoading) return <div className="max-w-6xl mx-auto p-6"><Skeleton className="h-32 w-full" /></div>;
+  if (companyLoading) return <PageShell width="wide"><Skeleton className="h-32 w-full" /></PageShell>;
 
   if (!company) {
     return (
-      <div className="max-w-lg mx-auto p-6 mt-12">
+      <PageShell width="narrow" className="mt-12">
         <Card>
           <CardContent className="p-6 space-y-3">
             <h2 className="text-xl font-semibold">Set up your production company</h2>
@@ -67,12 +68,12 @@ const EventsPage: React.FC = () => {
             <Button disabled={!companyName.trim()} onClick={() => createCompany(companyName.trim())}>Create company</Button>
           </CardContent>
         </Card>
-      </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Events</h1>
@@ -113,7 +114,7 @@ const EventsPage: React.FC = () => {
         </Card>
       )}
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <CardGrid>
         {events.data.map((ev) => {
           const shifts = ev.shifts ?? [];
           const required = shifts.reduce((n, s) => n + s.headcount, 0);
@@ -149,8 +150,8 @@ const EventsPage: React.FC = () => {
             </Link>
           );
         })}
-      </div>
-    </div>
+      </CardGrid>
+    </PageShell>
   );
 };
 

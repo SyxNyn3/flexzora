@@ -5,6 +5,7 @@ import { ImportService } from '@/lib/import/service';
 import { ImportJob } from '@/lib/types';
 import UploadWizard from '@/components/import/UploadWizard';
 import JobHistory from '@/components/import/JobHistory';
+import { PageShell } from '@/components/layout/PageShell';
 
 const ImportPage: React.FC = () => {
   const { company } = useMyCompany();
@@ -28,7 +29,7 @@ const ImportPage: React.FC = () => {
   }, [refresh]);
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Import</h1>
         <p className="text-sm text-muted-foreground">
@@ -47,7 +48,7 @@ const ImportPage: React.FC = () => {
         <h2 className="text-sm font-medium text-muted-foreground mb-2">Import history</h2>
         <JobHistory jobs={jobs} loading={loading} onOpen={setOpenJobId} />
       </div>
-    </div>
+    </PageShell>
   );
 };
 

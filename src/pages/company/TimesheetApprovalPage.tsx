@@ -17,6 +17,7 @@ import { calculateShiftPay, FLSA_DEFAULT } from '@/lib/marketplace/overtime';
 import { PayoutMethod, Timesheet } from '@/lib/types';
 import { money } from '@/components/marketplace/format';
 import { CheckCircle2, MapPinCheck, MapPinOff, AlertTriangle, Zap, Landmark, Download, Send } from 'lucide-react';
+import { PageShell } from '@/components/layout/PageShell';
 
 const statusTone: Record<Timesheet['status'], string> = {
   open: 'bg-muted text-foreground/80',
@@ -323,7 +324,7 @@ const TimesheetApprovalPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <PageShell width="wide" className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Timesheets</h1>
@@ -504,7 +505,7 @@ const TimesheetApprovalPage: React.FC = () => {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   );
 };
 

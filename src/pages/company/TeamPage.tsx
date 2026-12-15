@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCompanyMemberships, useMyCompany } from '@/hooks/useMarketplace';
 import { MembershipService } from '@/lib/membership/service';
 import { CompanyMemberEntry, CompanyMemberRole } from '@/lib/types';
+import { PageShell } from '@/components/layout/PageShell';
 
 const ROLE_LABELS: Record<CompanyMemberRole, string> = {
   owner: 'Owner',
@@ -115,25 +116,29 @@ const TeamPage: React.FC = () => {
 
   if (companyLoading) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-64 w-full" />
-      </div>
+      <PageShell width="content">
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </PageShell>
     );
   }
 
   if (!company) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center text-muted-foreground">
-          You are not a member of any company yet.
-        </CardContent>
-      </Card>
+      <PageShell width="content">
+        <Card>
+          <CardContent className="py-10 text-center text-muted-foreground">
+            You are not a member of any company yet.
+          </CardContent>
+        </Card>
+      </PageShell>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <PageShell width="content" className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Team</h1>
         <p className="text-muted-foreground">
@@ -272,7 +277,7 @@ const TeamPage: React.FC = () => {
           )}
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 };
 
