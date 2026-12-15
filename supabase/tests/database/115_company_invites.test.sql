@@ -91,15 +91,20 @@ SELECT lives_ok(
 
 -- 10-12: anon preview — state + company name + unknown-token empty result.
 -- Tokens are bearer credentials, so fetch them as superuser for the
--- accept-path assertions below (DISTINCT ON keeps the latest per email —
--- the invitee has a revoked first invite and a live second one).
+-- accept-path assertions below. DISTINCT ON keeps one token per email —
+-- pending rows sort first because now() is transaction-constant, so
+-- created_at cannot break the tie between the invitee's revoked first
+-- invite and live second one.
 RESET ROLE;
 CREATE TEMP TABLE invite_tokens ON COMMIT DROP AS
 SELECT DISTINCT ON (email) email, token
 FROM public.company_invites
 WHERE email IN ('ci-newhire@test.local', 'ci-invitee@test.local', 'ci-third@test.local',
                 'ci-expired@test.local', 'ci-revoked@test.local')
-ORDER BY email, created_at DESC;
+ORDER BY email,
+         (revoked_at IS NULL AND accepted_at IS NULL) DESC,
+         created_at DESC,
+         id DESC;
 GRANT SELECT ON invite_tokens TO authenticated;
 
 SET LOCAL ROLE authenticated;

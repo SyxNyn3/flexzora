@@ -42,8 +42,12 @@ CREATE TABLE IF NOT EXISTS public.company_invites (
   company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
   email text NOT NULL,
   member_role text NOT NULL CHECK (member_role IN ('owner', 'admin', 'staff')),
-  -- Bearer token in the emailed link. 24 random bytes hex = 192 bits.
-  token text NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(24), 'hex'),
+  -- Bearer token in the emailed link. Two v4 UUIDs concatenated and
+  -- truncated = 192 bits of CSPRNG output, hex-encoded (48 chars).
+  -- gen_random_uuid() is pg_catalog built-in — no extension dependency.
+  token text NOT NULL UNIQUE DEFAULT substr(
+    replace(gen_random_uuid()::text, '-', '') ||
+    replace(gen_random_uuid()::text, '-', ''), 1, 48),
   invited_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   expires_at timestamptz NOT NULL DEFAULT (now() + interval '14 days'),
   accepted_at timestamptz,
