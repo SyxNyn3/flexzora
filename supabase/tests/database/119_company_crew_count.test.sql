@@ -34,9 +34,10 @@ INSERT INTO worker_companies (worker_id, company_id)
 SELECT pid, '00000000-0000-0000-0000-00000000b003' FROM crows WHERE rn BETWEEN 2 AND 39; -- 38 links
 
 SET LOCAL ROLE authenticated;
+-- auth.users isn't readable under the authenticated role — hardcode the
+-- fixture user id (crew1 = generate_series g=1).
 SELECT set_config('request.jwt.claims',
-  (SELECT json_build_object('sub', user_id, 'role', 'authenticated')::text
-   FROM auth.users WHERE email = 'crew1@test.local'), true);
+  '{"sub":"00000000-0000-0000-0000-00000000a001","role":"authenticated"}', true);
 
 -- Below threshold: NULL, not 4 — the exact count must not leak.
 SELECT is(
