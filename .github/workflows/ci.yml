@@ -31,6 +31,10 @@ jobs:
       - name: Palette ban
         run: npm run check:palette
 
+      # Catalog slice invariant 2 — my_rate_cents stays worker-private.
+      - name: my_rate_cents guard
+        run: node scripts/check-my-rate-cents.mjs
+
       - name: Typecheck
         run: npx tsc --noEmit -p tsconfig.app.json
 
