@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import WorkRecordClock from '@/components/work/WorkRecordClock';
 import ForwardingCard from '@/components/offers/ForwardingCard';
-import { PageShell, PageHeader } from '@/components/layout/PageShell';
+import { PageShell, PageHeader, CardGrid } from '@/components/layout/PageShell';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import {
@@ -194,7 +194,11 @@ const OffersPage: React.FC = () => {
     .filter((o) => yearFilter === 'all' || String(offerYear(o)) === yearFilter);
 
   return (
-    <PageShell>
+    // Slice 1 item 3: offers move into CardGrid. Page widened to `wide`
+    // so the lg: 3-column grid has room — cards carry badges, title,
+    // company, call facts, excerpt and three actions, too dense for 3-across
+    // inside the content width.
+    <PageShell width="wide">
       <PageHeader
         className="mb-6"
         title={
@@ -249,60 +253,63 @@ const OffersPage: React.FC = () => {
           <ForwardingCard className="mt-6 border-primary/30" />
         </>
       ) : (
-        <div className="space-y-3">
+        // Slice 1 item 3: CardGrid (1 col phone → 2 at sm → 3 at lg).
+        // Cards are restructured so key facts sit in fixed positions on
+        // every card — status/source/date row, role title, company line,
+        // call facts (date/place/rate), excerpt, then actions — the grid
+        // scans like a list of gigs, not a stack of paragraphs.
+        <CardGrid>
           {pending.map((o) => {
             const p = o.parsed ?? {};
             return (
-              <Card key={o.id}>
-                <CardContent className="pt-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Badge className={STATUS_STYLE[o.status] ?? ''}>{o.status}</Badge>
-                        <Badge variant="outline" className="text-[10px]">{o.source}</Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {format(new Date(o.created_at), 'MMM d, h:mm a')}
-                        </span>
-                      </div>
-                      <p className="font-semibold mt-2">{p.role ?? o.subject ?? '(offer)'}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {[p.company, o.sender].filter(Boolean).join(' · ')}
-                      </p>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm">
-                        {p.call_date && !Number.isNaN(new Date(p.call_date).getTime()) &&
-                          <span>📅 {format(new Date(p.call_date), 'MMM d, yyyy h:mm a')}</span>}
-                        {p.location && <span>📍 {p.location}</span>}
-                        {p.rate != null && <span>💲 ${p.rate}/hr</span>}
-                      </div>
-                      {o.body_excerpt && (
-                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{o.body_excerpt}</p>
-                      )}
-                      {p.notes && <p className="text-xs text-muted-foreground mt-1 italic">{p.notes}</p>}
-                    </div>
-                    <div className="flex flex-col gap-2 shrink-0">
-                      <Button size="sm" disabled={acting === o.id}
-                        onClick={() => decide(o, 'accepted')}>
-                        <Check className="h-4 w-4 mr-1" /> Accept
-                      </Button>
-                      <Button size="sm" variant="outline" disabled={acting === o.id}
-                        onClick={() => {
-                          const rate = window.prompt('Counter rate ($/hr):', p.rate?.toString() ?? '');
-                          if (rate === null) return;
-                          decide(o, 'countered', parseFloat(rate) || undefined);
-                        }}>
-                        <ArrowLeftRight className="h-4 w-4 mr-1" /> Counter
-                      </Button>
-                      <Button size="sm" variant="ghost" disabled={acting === o.id}
-                        onClick={() => decide(o, 'declined')}>
-                        <X className="h-4 w-4 mr-1" /> Decline
-                      </Button>
-                    </div>
+              <Card key={o.id} className="h-full">
+                <CardContent className="pt-5 flex flex-col gap-3 h-full">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge className={STATUS_STYLE[o.status] ?? ''}>{o.status}</Badge>
+                    <Badge variant="outline" className="text-[10px]">{o.source}</Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {format(new Date(o.created_at), 'MMM d, h:mm a')}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold leading-snug">{p.role ?? o.subject ?? '(offer)'}</p>
+                    <p className="text-sm text-muted-foreground truncate">
+                      {[p.company, o.sender].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {p.call_date && !Number.isNaN(new Date(p.call_date).getTime()) &&
+                      <span className="whitespace-nowrap">📅 {format(new Date(p.call_date), 'MMM d, yyyy h:mm a')}</span>}
+                    {p.location && <span className="min-w-0">📍 {p.location}</span>}
+                    {p.rate != null && <span className="whitespace-nowrap">💲 ${p.rate}/hr</span>}
+                  </div>
+                  {o.body_excerpt && (
+                    <p className="text-xs text-muted-foreground line-clamp-2">{o.body_excerpt}</p>
+                  )}
+                  {p.notes && <p className="text-xs text-muted-foreground italic line-clamp-2">{p.notes}</p>}
+                  <div className="flex gap-2 mt-auto pt-1">
+                    <Button size="sm" className="flex-1 min-h-[44px]" disabled={acting === o.id}
+                      onClick={() => decide(o, 'accepted')}>
+                      <Check className="h-4 w-4 mr-1" /> Accept
+                    </Button>
+                    <Button size="sm" variant="outline" className="flex-1 min-h-[44px]" disabled={acting === o.id}
+                      onClick={() => {
+                        const rate = window.prompt('Counter rate ($/hr):', p.rate?.toString() ?? '');
+                        if (rate === null) return;
+                        decide(o, 'countered', parseFloat(rate) || undefined);
+                      }}>
+                      <ArrowLeftRight className="h-4 w-4 mr-1" /> Counter
+                    </Button>
+                    <Button size="sm" variant="ghost" className="min-h-[44px] px-3" disabled={acting === o.id}
+                      onClick={() => decide(o, 'declined')}>
+                      <X className="h-4 w-4 mr-1" /> Decline
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
             );
           })}
-        </div>
+        </CardGrid>
       )}
 
       {/* Email forwarding card — shared component (also on Today until the
