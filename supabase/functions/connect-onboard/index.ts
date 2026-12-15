@@ -90,6 +90,9 @@ serve(async (req) => {
     return json({ available: true, url: link.url });
   } catch (error) {
     console.error("connect-onboard error:", error);
-    return json({ error: "Failed to create onboarding link" }, 500);
+    // Surface the underlying Stripe/PostgREST message — sibling functions
+    // (create-checkout-session) already do this, and ops needs the real
+    // cause (e.g. restricted-key scope) instead of a generic 500.
+    return json({ error: (error as Error).message || "Failed to create onboarding link" }, 500);
   }
 });
